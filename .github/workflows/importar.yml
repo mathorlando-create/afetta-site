@@ -1,0 +1,21 @@
+name: Importar codigo
+on:
+  push:
+    paths: ['.github/workflows/importar.yml']
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat parte-00 parte-01 parte-02 > /tmp/site.tgz
+          echo "dc8cfb7f764ab3225b25006b73f0c3b06906e20a86221f35cfb536d4c38ecac2  /tmp/site.tgz" | sha256sum -c
+          git rm -q parte-00 parte-01 parte-02
+          tar -xzf /tmp/site.tgz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Site da Afetta"
+          git push
