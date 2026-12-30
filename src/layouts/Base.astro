@@ -1,0 +1,128 @@
+---
+import '../styles/global.css';
+import Logo from '../assets-svg/logo-horizontal.svg';
+import IconeZap from '../assets-svg/whatsapp.svg';
+import Zap from '../components/Zap.astro';
+import { site, menu, mensagens, wa, WHATSAPP } from '../data/site';
+
+interface Props { titulo?: string; descricao?: string; indexar?: boolean }
+const { titulo = site.titulo, descricao = site.descricao, indexar = true } = Astro.props;
+
+const base = Astro.site;
+const canonical = base ? new URL(Astro.url.pathname, base).href : undefined;
+const og = base ? new URL('/og.jpg', base).href : '/og.jpg';
+const ga4 = import.meta.env.GA4_ID;
+const gsc = import.meta.env.GOOGLE_SITE_VERIFICATION;
+const orlando = import.meta.env.ORLANDO_WEBSITE_URL || site.orlando;
+const ano = Math.max(2027, new Date().getFullYear());
+
+const dados = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  ...(base && { '@id': new URL('/#afetta', base).href, url: base.href, image: og, logo: new URL('/icon-512.png', base).href }),
+  name: site.nome,
+  alternateName: site.marca,
+  description: site.descricao,
+  telephone: `+${WHATSAPP}`,
+  address: {
+    '@type': 'PostalAddress',
+    ...(site.mostrarEndereco && { streetAddress: site.endereco.rua, postalCode: site.endereco.cep }),
+    addressLocality: 'Porto Alegre',
+    addressRegion: 'RS',
+    addressCountry: 'BR',
+  },
+  areaServed: ['Porto Alegre', 'Região Metropolitana de Porto Alegre'],
+  hasMap: site.google,
+  sameAs: [site.instagram, site.google],
+};
+---
+<!doctype html>
+<html lang="pt-BR" class="sem-js">
+  <head>
+    <meta charset="utf-8" />
+    <title>{titulo}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={descricao} />
+    {(!base || !indexar) && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#815958" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.nome} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo da Afetta ao lado de uma cesta com frutas, queijos e biscoitos" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {gsc && <meta name="google-site-verification" content={gsc} />}
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(dados)} />
+    <script is:inline>document.documentElement.classList.remove('sem-js');</script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo escuro">
+      <div class="topo-linha">
+        <a class="logo" href="/#inicio" aria-label="Afetta, Cestas com Afeto: início"><Logo aria-hidden="true" /></a>
+        <button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
+        <nav id="menu" aria-label="Principal">
+          <ul>{menu.map((m) => <li><a href={m.href}>{m.texto}</a></li>)}</ul>
+          <Zap mensagem={mensagens.geral} origem="menu">Fazer encomenda</Zap>
+        </nav>
+        <Zap mensagem={mensagens.geral} origem="cabecalho">Fazer encomenda</Zap>
+      </div>
+    </header>
+
+    <main id="conteudo"><slot /></main>
+
+    <footer class="pe">
+      <div class="miolo">
+        <div class="pe-grade">
+          <div>
+            <Logo class="logo" role="img" aria-label="Afetta, Cestas com Afeto" />
+            <p>Cestas artesanais, tábuas de frios e presentes personalizados, preparados sob encomenda. Feita à mão. Entregue com afeto.</p>
+          </div>
+          <nav aria-label="Rodapé">
+            <h2>Navegue</h2>
+            <ul>{menu.slice(1).map((m) => <li><a href={m.href}>{m.texto}</a></li>)}<li><a href="/#duvidas">Dúvidas frequentes</a></li></ul>
+          </nav>
+          <div>
+            <h2>Fale com a gente</h2>
+            <ul>
+              <li><a href={wa(mensagens.geral)} target="_blank" rel="noopener" data-evento="clique_whatsapp" data-origem="rodape">WhatsApp<br />{site.telefone.replace(' ', '\u00a0')}</a></li>
+              <li><a href={site.instagram} target="_blank" rel="noopener" data-evento="clique_instagram" data-origem="rodape">Instagram</a></li>
+              <li><a href={site.google} target="_blank" rel="noopener" data-evento="clique_google" data-origem="rodape">Perfil no Google</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Onde estamos</h2>
+            {site.mostrarEndereco && <p>{site.endereco.rua}</p>}
+            <p>{site.regiao}</p>
+            <p>Entregas sob encomenda em {site.entrega}.</p>
+          </div>
+        </div>
+        <div class="pe-fim">
+          <p>© {ano} Afetta — Cestas com Afeto. Todos os direitos reservados. <a href="/privacidade/">Política de Privacidade</a></p>
+          <p>Desenvolvido por <a href={orlando} target="_blank" rel="noopener">ORLANDO Marketing &amp; Branding</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <aside aria-label="Contato rápido"><a class="flutua" href={wa(mensagens.geral)} target="_blank" rel="noopener" data-evento="clique_whatsapp" data-origem="flutuante"><IconeZap aria-hidden="true" />WhatsApp</a></aside>
+
+    {ga4 && (
+      <div class="cookies" role="region" aria-label="Aviso de cookies" data-ga={ga4} hidden>
+        <p>Usamos cookies do Google Analytics para entender como o site é usado. Você decide. <a href="/privacidade/">Saiba mais</a></p>
+        <div><button class="botao" type="button" data-cookies="sim">Aceitar</button><button class="botao recusar" type="button" data-cookies="nao">Recusar</button></div>
+      </div>
+    )}
+    <script>import '../scripts/site';</script>
+  </body>
+</html>

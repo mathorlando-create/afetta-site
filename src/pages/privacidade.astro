@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+const ga4 = import.meta.env.GA4_ID;
+---
+<Base titulo="Política de Privacidade | Afetta" descricao="Como a Afetta trata os dados de quem visita este site.">
+  <section class="faixa">
+    <div class="corrido">
+      <h1>Política de Privacidade</h1>
+      <p>Última atualização: 28 de dezembro de 2026.</p>
+      <h2>O que este site coleta</h2>
+      <p>Este site não tem cadastro, formulário nem área de pagamento. Você pode navegar por todo o conteúdo sem informar nenhum dado pessoal.</p>
+      {ga4
+        ? <p>Com a sua autorização, usamos o Google Analytics para saber, de forma agregada, quais páginas e botões são mais usados. Se você recusar, ele não é carregado. Para mudar de ideia, limpe os dados deste site no navegador.</p>
+        : <p>Também não usamos cookies de análise ou de publicidade.</p>}
+      <p>O serviço que hospeda o site pode registrar dados técnicos de acesso, como endereço IP e data da visita, por segurança.</p>
+      <h2>Quando você fala com a gente</h2>
+      <p>Os botões de contato abrem o WhatsApp. Os dados que você enviar por lá, como nome, telefone e endereço de entrega, são usados para responder, preparar e entregar a sua encomenda. O WhatsApp, o Instagram e o Google têm políticas de privacidade próprias.</p>
+      <h2>Seus direitos</h2>
+      <p>Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode pedir acesso, correção ou exclusão dos seus dados. Fale com a gente pelo WhatsApp {site.telefone}.</p>
+      <p><a class="elo" href="/">Voltar para o início</a></p>
+    </div>
+  </section>
+</Base>

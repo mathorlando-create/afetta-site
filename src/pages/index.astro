@@ -1,0 +1,242 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import Zap from '../components/Zap.astro';
+import Rasgo from '../components/Rasgo.astro';
+import imagens from '../data/imagens.json';
+import { site, mensagens } from '../data/site';
+import { cestas, tabuas, estilos, ocasioes } from '../data/catalogo';
+import { depoimentos } from '../data/depoimentos';
+import { passos, faq, galeria, instagram } from '../data/conteudo';
+
+const svgs = import.meta.glob<{ default: AstroComponentFactory }>('../assets-svg/*.svg', { eager: true });
+const lettering = (id: string) => svgs[`../assets-svg/${id}.svg`]!.default as any;
+const quero = (oque: string) => `Olá! Conheci a Afetta pelo site e gostaria de saber mais sobre ${oque}.`;
+const maior = (f: string) => { const w = (imagens as any)[f].widths; return `/img/${f}-${w[w.length - 1]}.webp`; };
+const chamada = site.mostrarPrecos ? 'Personalizar no WhatsApp' : 'Consultar opções e valores';
+const { nota, total } = site.avaliacao;
+---
+<Base>
+  <section class="hero escuro" id="inicio">
+    <div class="hero-grade">
+      <div class="hero-texto">
+        <h1>Tem sentimentos que merecem ser entregues.</h1>
+        <p class="abre">Cestas artesanais e experiências gastronômicas personalizadas para transformar momentos especiais em memórias afetivas.</p>
+        <div class="acoes">
+          <Zap mensagem={mensagens.hero} origem="hero">Escolher meu presente</Zap>
+          <a class="elo" href="#presentes">Conhecer as opções</a>
+        </div>
+      </div>
+      <Foto class="hero-foto" nome="cesta-aberta" prioridade sizes="(max-width: 48rem) 96vw, 56vw" alt="Cesta artesanal da Afetta com suco de uva, morangos, uvas, queijo em formato de coração, salame, biscoitos decorados e pão caseiro" />
+    </div>
+    <Rasgo />
+  </section>
+
+  <section id="presentes" aria-labelledby="t-presentes">
+    <div class="faixa">
+      <div class="miolo">
+        <div class="catalogo-abre">
+          <h2 id="t-presentes">Um presente para cada forma de demonstrar afeto.</h2>
+          <p class="abre">Escolha uma das nossas inspirações, troque o que quiser ou monte do zero. O valor acompanha as suas escolhas e respeita o seu orçamento.</p>
+        </div>
+        <div class="cestas">
+          {cestas.map((c, i) => {
+            const L = lettering(c.id);
+            return (
+              <article class:list={['produto', 'cesta', { destaque: i === 0 }]}>
+                <Foto nome={c.id} alt={c.alt} sizes={i === 0 ? '(max-width: 48rem) 90vw, 55vw' : '(max-width: 48rem) 90vw, (max-width: 58rem) 45vw, 30vw'} />
+                <div class:list={[{ 'produto': i !== 0 }]} style={i !== 0 ? 'flex:1' : undefined}>
+                  <h3 aria-label={`Cesta ${c.nome}`}><L class="lettering" aria-hidden="true" /></h3>
+                  <p>{c.descricao}</p>
+                  <p class="itens">Inspiração com {c.itens!.join(', ')}.</p>
+                  {i === 0 && <p class="extra">{c.extra}</p>}
+                  {site.mostrarPrecos && <p class="preco">A partir de {c.aPartirDe}</p>}
+                  <Zap mensagem={quero(`a cesta ${c.nome}`)} origem={`cesta_${c.id}`} rotulo={`${chamada}: cesta ${c.nome}`}>{chamada}</Zap>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+
+    <div class="tabuas">
+      <div class="tabuas-topo"><div class="miolo">
+        <h3>Tábuas de frios</h3>
+        <p class="abre">Combinações para receber, celebrar e compartilhar. Você escolhe os ingredientes de acordo com a ocasião, o seu gosto e o seu orçamento.</p>
+      </div></div>
+      <div class="tabuas-corpo"><div class="miolo tabuas-lista" tabindex="0" role="group" aria-label="Tábuas de frios">
+        {tabuas.map((t, i) => {
+          const L = lettering(t.id);
+          return (
+            <article class="produto tabua">
+              <Foto nome={t.id} alt={t.alt} sizes={`(max-width: 48rem) 78vw, ${i < 2 ? 45 : 30}vw`} />
+              <h4 aria-label={`Tábua ${t.nome}`} style="margin:0"><L class="lettering" aria-hidden="true" /></h4>
+              <p>{t.descricao}</p>
+              {site.mostrarPrecos && <p class="preco">A partir de {t.aPartirDe}</p>}
+              <Zap mensagem={quero(`a tábua de frios ${t.nome}`)} origem={`tabua_${t.id}`} rotulo={`${chamada}: tábua ${t.nome}`}>{chamada}</Zap>
+            </article>
+          );
+        })}
+      </div></div>
+    </div>
+
+    <div class="faixa" style="padding-block:0">
+      <div class="miolo estilos">
+        <h3>Já tem um estilo em mente?</h3>
+        <ul>
+          {estilos.map((e) => (
+            <li><Zap class="" mensagem={quero(e.pedido)} origem={`estilo_${e.nome.toLowerCase()}`}><b>{e.nome}</b><span>{e.texto}</span><span>Consultar</span></Zap></li>
+          ))}
+        </ul>
+      </div>
+      <div class="miolo convite escuro">
+        <div>
+          <h3>Imaginou algo diferente?</h3>
+          <p>Conte sua ideia e montamos a cesta com você, do zero.</p>
+        </div>
+        <Zap mensagem={mensagens.doZero} origem="convite_catalogo">Montar minha cesta</Zap>
+      </div>
+    </div>
+  </section>
+
+  <section class="ocasioes faixa" aria-labelledby="t-ocasioes">
+    <div class="miolo">
+      <h2 id="t-ocasioes">Toda ocasião pode se tornar uma lembrança especial.</h2>
+      <div class="ocasioes-grade">
+        <div class="ocasioes-lista" role="tablist" aria-label="Ocasiões">
+          {ocasioes.map((o, i) => <button type="button" role="tab" id={`aba-${o.id}`} aria-controls={`ocasiao-${o.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{o.nome}</button>)}
+        </div>
+        <div>
+          {ocasioes.map((o, i) => (
+            <div class="ocasiao" role="tabpanel" id={`ocasiao-${o.id}`} aria-labelledby={`aba-${o.id}`} hidden={i !== 0}>
+              <Foto nome={o.foto} alt={o.alt} sizes="(max-width: 62rem) 90vw, 24vw" />
+              <div>
+                <p>{o.texto}</p>
+                <Zap mensagem={quero(o.pedido)} origem={`ocasiao_${o.id}`}>Pedir uma sugestão</Zap>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa" id="sobre" aria-labelledby="t-sobre">
+    <div class="miolo sobre">
+      <Foto class="sobre-a" nome="geleia" sizes="(max-width: 48rem) 75vw, 32vw" alt="Torrada com tomates confitados em um prato de porcelana azul, ao lado de um pote de conserva" />
+      <div class="sobre-texto">
+        <h2 id="t-sobre">O afeto está em cada detalhe.</h2>
+        <p>Acreditamos que presentear vai muito além de entregar algo. É uma maneira de demonstrar carinho, celebrar histórias e fazer alguém se sentir especial.</p>
+        <p>Na Afetta, cada cesta e cada experiência são preparadas artesanalmente, respeitando a ocasião e os detalhes que tornam cada presente único.</p>
+      </div>
+      <Foto class="sobre-b" nome="orquidea-celofane" sizes="16vw" alt="Cesta embalada em celofane, com laço listrado e orquídea" />
+    </div>
+  </section>
+
+  <section class="escuro" id="como-encomendar" aria-labelledby="t-como">
+    <Rasgo virado />
+    <div class="faixa passos-faixa" style="padding-top:clamp(3rem,6vw,5rem)">
+      <div class="miolo">
+        <h2 id="t-como">Como encomendar</h2>
+        <ol class="passos">
+          {passos.map((p) => <li><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}
+        </ol>
+        <div class="passos-fim">
+          <Zap mensagem={mensagens.processo} origem="como_encomendar">Vamos preparar seu presente?</Zap>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="empresas escuro-cacau" id="empresas" aria-labelledby="t-empresas">
+    <Foto nome="caixa-antepastos" sizes="(max-width: 48rem) 100vw, 40vw" alt="Caixa de madeira trabalhada com antepastos, torradas e flores secas" />
+    <div class="escuro" style="background:none">
+      <h2 id="t-empresas">Relacionamentos também se fortalecem com pequenos gestos.</h2>
+      <p>Preparamos presentes para empresas em quantidade, com cuidado em cada unidade e composição ajustada ao que a sua equipe precisa.</p>
+      <ul>
+        <li>Presentear clientes</li><li>Agradecer colaboradores</li><li>Reconhecer parceiros</li><li>Celebrar conquistas</li><li>Marcar datas comemorativas</li>
+      </ul>
+      <Zap mensagem={mensagens.empresas} origem="empresas">Consultar presentes corporativos</Zap>
+    </div>
+  </section>
+
+  <section class="faixa" id="galeria" aria-labelledby="t-galeria">
+    <div class="miolo">
+      <div class="galeria-abre">
+        <h2 id="t-galeria">Do jeito que saem daqui.</h2>
+        <p>Fotos de encomendas reais. Toque em uma imagem para ampliar.</p>
+      </div>
+      <ul class="galeria">
+        {galeria.map((g) => (
+          <li><button type="button" data-grande={maior(g.foto)} data-legenda={g.alt} aria-label={`Ampliar foto: ${g.alt}`}><Foto nome={g.foto} alt="" sizes="(max-width: 62rem) 45vw, 23vw" /></button></li>
+        ))}
+      </ul>
+    </div>
+    <dialog class="ampliar" aria-label="Foto ampliada">
+      <img alt="" />
+      <div class="ampliar-pe"><p aria-live="polite"></p><button type="button" data-acao="anterior">Anterior</button><button type="button" data-acao="proxima">Próxima</button><button type="button" data-acao="fechar">Fechar</button></div>
+    </dialog>
+  </section>
+
+  <section class="depo faixa" id="depoimentos" aria-labelledby="t-depo">
+    <div class="miolo">
+      <div class="depo-abre">
+        <h2 id="t-depo">O carinho de quem já recebeu Afetta.</h2>
+        <div class="nota">
+          <b>{nota}</b>
+          <div>
+            <svg viewBox="0 0 120 22" fill="currentColor" aria-hidden="true">{[0, 24, 48, 72, 96].map((x) => <path transform={`translate(${x} 0)`} d="M11 1l3 6.700 7.200.800-5.400 4.900 1.500 7.200L11 17l-6.300 3.600 1.500-7.200L.8 8.500 8 7.700z" />)}</svg>
+            <p>{total} avaliações no Google</p>
+            <a href={site.google} target="_blank" rel="noopener" data-evento="clique_google" data-origem="depoimentos">Ler todas no Google</a>
+          </div>
+        </div>
+      </div>
+      <div class="depo-grade">
+        {depoimentos.map((d) => (
+          <figure>
+            <blockquote><p>{d.texto}</p></blockquote>
+            <figcaption>{d.nomeAutorizado ? d.autor : 'Cliente Afetta'}, no {d.fonte}, {d.data}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="depo-fim"><Zap mensagem={mensagens.depoimentos} origem="depoimentos">Quero presentear também</Zap></div>
+    </div>
+  </section>
+
+  <section class="faixa" aria-labelledby="t-insta">
+    <div class="miolo">
+      <div class="insta-abre">
+        <h2 id="t-insta">Inspire-se com a Afetta.</h2>
+        <a class="botao" href={site.instagram} target="_blank" rel="noopener" data-evento="clique_instagram" data-origem="secao_instagram">Acompanhar {site.instagramUsuario}</a>
+      </div>
+      <ul class="insta">
+        {instagram.map((p) => <li><a href={p.url} target="_blank" rel="noopener" data-evento="clique_instagram" data-origem="post"><Foto nome={p.foto} alt={`Ver no Instagram: ${p.alt}`} sizes="(max-width: 48rem) 45vw, 19vw" /></a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="faixa" id="duvidas" aria-labelledby="t-faq" style="padding-top:0">
+    <div class="miolo faq">
+      <div class="faq-lado">
+        <h2 id="t-faq">Dúvidas frequentes</h2>
+        <p>Não encontrou o que procurava? Escreva para a gente.</p>
+        <Zap mensagem={mensagens.duvida} origem="faq">Perguntar no WhatsApp</Zap>
+      </div>
+      <div>{faq.map((f) => <details name="faq"><summary>{f.p}</summary><p>{f.r}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="final escuro" aria-labelledby="t-final">
+    <Rasgo virado />
+    <div class="final-grade">
+      <div class="final-texto">
+        <h2 id="t-final"><span>Para alguém especial. </span><span>De um jeito especial.</span></h2>
+        <p class="abre">Conte para nós o que você deseja celebrar e vamos conversar sobre como transformar esse momento em um presente cheio de significado.</p>
+        <Zap mensagem={mensagens.final} origem="cta_final">Quero encomendar meu presente</Zap>
+      </div>
+      <Foto class="final-foto" nome="orquidea-caneca" sizes="(max-width: 48rem) 90vw, 40vw" alt="Caixote de madeira com orquídea roxa, caneca e biscoitos artesanais" />
+    </div>
+  </section>
+</Base>

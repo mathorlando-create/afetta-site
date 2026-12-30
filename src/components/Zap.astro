@@ -1,0 +1,8 @@
+---
+/** Botão ou link para o WhatsApp, com mensagem própria e evento de clique. O botão leva o ícone. */
+import Icone from '../assets-svg/whatsapp.svg';
+import { wa } from '../data/site';
+interface Props { mensagem: string; origem: string; class?: string; rotulo?: string }
+const { mensagem, origem, class: classe = 'botao', rotulo } = Astro.props;
+---
+<a class={classe} href={wa(mensagem)} target="_blank" rel="noopener" data-evento="clique_whatsapp" data-origem={origem} aria-label={rotulo}>{classe === 'botao' && <Icone aria-hidden="true" />}<slot /></a>

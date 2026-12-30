@@ -1,0 +1,8 @@
+---
+/** Borda de papel rasgado, como nos posts da marca. A cor vem de `color`. */
+interface Props { virado?: boolean }
+const { virado = false } = Astro.props;
+---
+<svg class:list={['rasgo', { virado }]} viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="currentColor" d="M0 34C38 30 71 38 109 35c42-3 66-17 112-19 47-2 80 14 126 19 51 5 88-9 137-8 55 1 91 19 147 20 58 1 97-20 154-25 44-4 80 7 123 12 49 6 85 3 133-6 41-8 70-17 113-16 46 1 74 18 119 21 40 3 68-9 107-8 24 0 41 3 60 6V66H0Z" />
+</svg>

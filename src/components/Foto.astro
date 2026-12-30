@@ -1,0 +1,14 @@
+---
+import imagens from '../data/imagens.json';
+interface Props { nome: string; alt: string; sizes: string; prioridade?: boolean; class?: string }
+const { nome, alt, sizes, prioridade = false, class: classe } = Astro.props;
+const img = (imagens as Record<string, { w: number; h: number; widths: number[] }>)[nome];
+if (!img) throw new Error(`Foto "${nome}" não existe em src/data/imagens.json`);
+const srcset = (ext: string) => img.widths.map((w) => `/img/${nome}-${w}.${ext} ${w}w`).join(', ');
+---
+<picture class={classe}>
+  <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
+  <img src={`/img/${nome}.jpg`} alt={alt} width={img.w} height={img.h}
+    loading={prioridade ? 'eager' : 'lazy'} fetchpriority={prioridade ? 'high' : undefined} decoding={prioridade ? 'sync' : 'async'} />
+</picture>
